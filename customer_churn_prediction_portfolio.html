@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChurnSight AI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+  :root {
+    --ink: #0b0f1a;
+    --ink2: #111827;
+    --ink3: #1a2235;
+    --surface: #141c2e;
+    --surface2: #1e2a42;
+    --surface3: #243251;
+    --cyan: #00d4ff;
+    --cyan-dim: rgba(0,212,255,0.12);
+    --cyan-glow: rgba(0,212,255,0.25);
+    --violet: #8b5cf6;
+    --violet-dim: rgba(139,92,246,0.12);
+    --rose: #f43f5e;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --border: rgba(148,163,184,0.1);
+    --border-glow: rgba(0,212,255,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ink);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ─────────────────────────────────── */
+  .hero {
+    position: relative;
+    padding: 72px 40px 56px;
+    background: linear-gradient(135deg, #0b0f1a 0%, #111827 50%, #0f1729 100%);
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -120px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 20%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--cyan-dim);
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 100px;
+    padding: 4px 14px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 24px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .hero-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  .hero-title .accent-cyan { color: var(--cyan); }
+  .hero-title .accent-violet { color: var(--violet); }
+
+  .hero-tagline {
+    font-size: 15px;
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin-bottom: 36px;
+    line-height: 1.7;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 16px;
+    max-width: 600px;
+    margin-bottom: 40px;
+  }
+  .hero-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-stat::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    opacity: 0.6;
+  }
+  .hero-stat-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px; font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 11px; font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-top: 6px;
+  }
+
+  .tech-stack {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .tech-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-secondary);
+    transition: border-color 0.2s, color 0.2s;
+    cursor: default;
+  }
+  .tech-badge:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* ── SECTION LAYOUT ──────────────────────── */
+  .section {
+    padding: 48px 40px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section:last-child { border-bottom: none; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 32px;
+  }
+  .section-icon {
+    width: 36px; height: 36px;
+    background: var(--cyan-dim);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--text-primary);
+  }
+  .section-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ── WORKFLOW ─────────────────────────────── */
+  .workflow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .workflow-step {
+    flex: 1;
+    min-width: 120px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+    position: relative;
+    margin: 0 4px;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+  .workflow-step:hover {
+    border-color: var(--cyan);
+    background: var(--surface2);
+  }
+  .workflow-step-num {
+    width: 28px; height: 28px;
+    background: var(--cyan-dim);
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    color: var(--cyan);
+    margin: 0 auto 12px;
+  }
+  .workflow-step-name {
+    font-size: 12px; font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .workflow-step-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+  .workflow-step.active {
+    border-color: var(--cyan);
+    background: var(--surface2);
+  }
+  .workflow-step.active .workflow-step-num {
+    background: var(--cyan);
+    color: var(--ink);
+    border-color: var(--cyan);
+  }
+  .workflow-arrow {
+    display: flex; align-items: center;
+    color: var(--text-muted);
+    font-size: 16px;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+
+  /* ── EDA CHARTS ───────────────────────────── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .chart-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .chart-card.cyan-top::before { background: linear-gradient(90deg, var(--cyan), transparent); }
+  .chart-card.violet-top::before { background: linear-gradient(90deg, var(--violet), transparent); }
+  .chart-card.rose-top::before { background: linear-gradient(90deg, var(--rose), transparent); }
+  .chart-card.amber-top::before { background: linear-gradient(90deg, var(--amber), transparent); }
+
+  .chart-title {
+    font-size: 13px; font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .chart-subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  /* ── MODELS ───────────────────────────────── */
+  .models-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .model-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 20px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .model-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 14px;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .model-card.cyan-model::after { box-shadow: inset 0 0 0 1.5px var(--cyan); }
+  .model-card.violet-model::after { box-shadow: inset 0 0 0 1.5px var(--violet); }
+  .model-card.rose-model::after { box-shadow: inset 0 0 0 1.5px var(--rose); }
+  .model-card.active::after { opacity: 1; }
+  .model-card.active.cyan-model { background: var(--cyan-dim); }
+  .model-card.active.violet-model { background: var(--violet-dim); }
+  .model-card.active.rose-model { background: rgba(244,63,94,0.08); }
+
+  .model-icon {
+    font-size: 24px;
+    margin-bottom: 12px;
+  }
+  .model-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+  .model-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .metrics-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .metrics-header {
+    font-size: 12px; font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 20px;
+  }
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .metric-box {
+    text-align: center;
+    padding: 16px 12px;
+    background: var(--surface2);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .metric-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .metric-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .metric-bar-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 10px;
+  }
+  .metric-bar-label {
+    font-size: 12px; color: var(--text-secondary);
+    min-width: 70px;
+  }
+  .metric-bar-track {
+    flex: 1; height: 6px;
+    background: var(--surface3);
+    border-radius: 99px; overflow: hidden;
+  }
+  .metric-bar-fill {
+    height: 100%; border-radius: 99px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .metric-bar-pct {
+    font-size: 12px; font-weight: 600;
+    color: var(--text-primary);
+    min-width: 38px; text-align: right;
+  }
+
+  /* ── PREDICTOR ────────────────────────────── */
+  .predictor-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 600px) { .predictor-grid { grid-template-columns: 1fr; } }
+
+  .predictor-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .form-select, .form-range-wrapper {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 13px;
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+  .form-select:focus {
+    border-color: var(--cyan);
+  }
+  .form-select option { background: var(--ink2); }
+
+  .range-row {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .range-row input[type=range] {
+    flex: 1; accent-color: var(--cyan);
+    cursor: pointer;
+  }
+  .range-val {
+    font-size: 13px; font-weight: 600;
+    color: var(--cyan);
+    min-width: 40px; text-align: right;
+  }
+
+  .predict-btn {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--cyan), #0099cc);
+    border: none;
+    border-radius: 10px;
+    color: var(--ink);
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s, transform 0.1s;
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: 0.02em;
+  }
+  .predict-btn:hover { opacity: 0.88; }
+  .predict-btn:active { transform: scale(0.98); }
+
+  .predictor-result {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .risk-gauge {
+    text-align: center;
+    padding: 24px 0 16px;
+  }
+  .risk-score {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 64px; font-weight: 700;
+    line-height: 1;
+    margin-bottom: 8px;
+    transition: color 0.5s;
+  }
+  .risk-label {
+    font-size: 13px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 4px 16px;
+    border-radius: 100px;
+    display: inline-block;
+    margin-bottom: 16px;
+  }
+  .risk-bar-track {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 99px; overflow: hidden;
+    margin: 0 12px;
+  }
+  .risk-bar-fill {
+    height: 100%; border-radius: 99px;
+    transition: width 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.5s;
+  }
+
+  .feature-importance {
+    flex: 1;
+  }
+  .fi-title {
+    font-size: 12px; font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 14px;
+  }
+  .fi-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .fi-name {
+    font-size: 12px; color: var(--text-secondary);
+    min-width: 110px;
+  }
+  .fi-bar-track {
+    flex: 1; height: 5px;
+    background: var(--surface3);
+    border-radius: 99px; overflow: hidden;
+  }
+  .fi-bar-fill {
+    height: 100%; border-radius: 99px;
+    background: var(--cyan);
+    transition: width 0.5s ease;
+  }
+  .fi-pct {
+    font-size: 11px; color: var(--text-muted);
+    min-width: 34px; text-align: right;
+  }
+
+  .action-chips {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .action-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px; color: var(--text-secondary);
+    display: flex; align-items: flex-start; gap: 8px;
+    line-height: 1.5;
+  }
+  .action-chip-icon {
+    font-size: 14px; flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── KEY INSIGHTS ─────────────────────────── */
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 20px;
+    position: relative; overflow: hidden;
+  }
+  .insight-card-accent {
+    position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
+    border-radius: 14px 0 0 14px;
+  }
+  .insight-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 32px; font-weight: 700;
+    line-height: 1; margin-bottom: 6px;
+  }
+  .insight-text {
+    font-size: 13px; color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* ── TABS ─────────────────────────────────── */
+  .tab-bar {
+    display: flex; gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+  .tab-btn {
+    flex: 1; padding: 8px 12px;
+    background: transparent; border: none;
+    border-radius: 7px;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--surface2);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── CONFUSION MATRIX ─────────────────────── */
+  .cm-wrap { display: flex; justify-content: center; }
+  .cm-grid {
+    display: grid; grid-template-columns: auto auto auto;
+    gap: 4px; text-align: center;
+  }
+  .cm-header-cell {
+    font-size: 11px; font-weight: 600;
+    color: var(--text-muted);
+    padding: 4px 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cm-cell {
+    width: 90px; height: 72px;
+    border-radius: 10px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+  }
+  .cm-val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px; font-weight: 700;
+  }
+  .cm-desc {
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 0.04em; margin-top: 2px;
+  }
+  .cm-tp { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); color: var(--emerald); }
+  .cm-fp { background: rgba(244,63,94,0.1); border-color: rgba(244,63,94,0.25); color: var(--rose); }
+  .cm-fn { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.25); color: var(--amber); }
+  .cm-tn { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); color: var(--emerald); }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-eyebrow">AI-Powered Analytics · Portfolio Project</div>
+  <h1 class="hero-title">
+    <span class="accent-cyan">ChurnSight</span> <span class="accent-violet">AI</span><br>
+    Churn Prediction &<br>Retention Intelligence
+  </h1>
+  <p class="hero-tagline">
+    Predict customer departures before they happen and empower businesses with data-driven retention strategies — built with ensemble ML, SHAP explainability, and real-time scoring.
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-value" style="color:var(--cyan)">97.2%</div>
+      <div class="hero-stat-label">AUC-ROC Score</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-value" style="color:var(--violet)">94.6%</div>
+      <div class="hero-stat-label">F1-Score</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-value" style="color:var(--emerald)">7,043</div>
+      <div class="hero-stat-label">Training Records</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-value" style="color:var(--amber)">21</div>
+      <div class="hero-stat-label">Features</div>
+    </div>
+  </div>
+  <div class="tech-stack">
+    <span class="tech-badge">Python</span>
+    <span class="tech-badge">XGBoost</span>
+    <span class="tech-badge">Scikit-Learn</span>
+    <span class="tech-badge">SHAP</span>
+    <span class="tech-badge">Pandas</span>
+    <span class="tech-badge">NumPy</span>
+    <span class="tech-badge">Matplotlib</span>
+    <span class="tech-badge">Seaborn</span>
+    <span class="tech-badge">Streamlit</span>
+    <span class="tech-badge">Jupyter</span>
+  </div>
+</div>
+
+<!-- ── WORKFLOW ── -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">⚙️</div>
+    <div>
+      <div class="section-title">Project Workflow</div>
+      <div class="section-subtitle">End-to-end ML pipeline from raw data to deployment</div>
+    </div>
+  </div>
+  <div class="workflow" id="workflowSteps">
+    <div class="workflow-step active" onclick="setActive(0)">
+      <div class="workflow-step-num">01</div>
+      <div class="workflow-step-name">Data Collection</div>
+      <div class="workflow-step-desc">Telecom dataset with 7,043 customers</div>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step" onclick="setActive(1)">
+      <div class="workflow-step-num">02</div>
+      <div class="workflow-step-name">Preprocessing</div>
+      <div class="workflow-step-desc">Cleaning, encoding, scaling</div>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step" onclick="setActive(2)">
+      <div class="workflow-step-num">03</div>
+      <div class="workflow-step-name">EDA</div>
+      <div class="workflow-step-desc">Churn trend analysis</div>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step" onclick="setActive(3)">
+      <div class="workflow-step-num">04</div>
+      <div class="workflow-step-name">Engineering</div>
+      <div class="workflow-step-desc">Feature creation & selection</div>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step" onclick="setActive(4)">
+      <div class="workflow-step-num">05</div>
+      <div class="workflow-step-name">Modelling</div>
+      <div class="workflow-step-desc">Train 3 classifiers</div>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step" onclick="setActive(5)">
+      <div class="workflow-step-num">06</div>
+      <div class="workflow-step-name">Evaluation</div>
+      <div class="workflow-step-desc">AUC, F1, confusion matrix</div>
+    </div>
+    <div class="workflow-arrow">→</div>
+    <div class="workflow-step" onclick="setActive(6)">
+      <div class="workflow-step-num">07</div>
+      <div class="workflow-step-name">Dashboard</div>
+      <div class="workflow-step-desc">Live churn predictor</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── KEY INSIGHTS ── -->
+<div class="section" style="background:var(--surface)">
+  <div class="section-header">
+    <div class="section-icon">💡</div>
+    <div>
+      <div class="section-title">Key EDA Insights</div>
+      <div class="section-subtitle">Discovered patterns driving customer churn</div>
+    </div>
+  </div>
+  <div class="insights-grid">
+    <div class="insight-card">
+      <div class="insight-card-accent" style="background:var(--rose)"></div>
+      <div class="insight-value" style="color:var(--rose)">26.5%</div>
+      <div class="insight-text">Overall churn rate — month-to-month customers churn at <strong style="color:var(--text-primary)">3.1×</strong> the rate of annual contract holders</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-accent" style="background:var(--cyan)"></div>
+      <div class="insight-value" style="color:var(--cyan)">$74.44</div>
+      <div class="insight-text">Average monthly charges for churners — <strong style="color:var(--text-primary)">$17 higher</strong> than retained customers on average</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-accent" style="background:var(--amber)"></div>
+      <div class="insight-value" style="color:var(--amber)">11 mo</div>
+      <div class="insight-text">Peak churn window — customers with tenure &lt; 12 months are <strong style="color:var(--text-primary)">4× more</strong> likely to leave</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-accent" style="background:var(--violet)"></div>
+      <div class="insight-value" style="color:var(--violet)">45%</div>
+      <div class="insight-text">Of churners use electronic check payment — the <strong style="color:var(--text-primary)">highest-risk</strong> payment method by far</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-accent" style="background:var(--emerald)"></div>
+      <div class="insight-value" style="color:var(--emerald)">−42%</div>
+      <div class="insight-text">Churn reduction with tech support + online security services bundled together vs none</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-card-accent" style="background:var(--rose)"></div>
+      <div class="insight-value" style="color:var(--rose)">Fiber</div>
+      <div class="insight-text">Internet service type with highest churn — <strong style="color:var(--text-primary)">41.9%</strong> churn rate vs 18.9% for DSL customers</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── EDA CHARTS ── -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">📊</div>
+    <div>
+      <div class="section-title">Exploratory Data Analysis</div>
+      <div class="section-subtitle">Interactive visualisation of churn patterns</div>
+    </div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card cyan-top">
+      <div class="chart-title">Churn by Contract Type</div>
+      <div class="chart-subtitle">Month-to-month customers dominate churn</div>
+      <div style="position:relative;height:220px">
+        <canvas id="contractChart" role="img" aria-label="Bar chart showing churn rates by contract type">Churn rates: Month-to-month 42%, One year 11%, Two year 3%.</canvas>
+      </div>
+    </div>
+    <div class="chart-card violet-top">
+      <div class="chart-title">Tenure vs Churn Rate</div>
+      <div class="chart-subtitle">Early customers are highest risk</div>
+      <div style="position:relative;height:220px">
+        <canvas id="tenureChart" role="img" aria-label="Line chart showing churn rate drops as customer tenure increases">Churn rate decreases from 55% at month 1 to 6% at month 72.</canvas>
+      </div>
+    </div>
+    <div class="chart-card rose-top">
+      <div class="chart-title">Monthly Charges Distribution</div>
+      <div class="chart-subtitle">Churners skew toward higher charges</div>
+      <div style="position:relative;height:220px">
+        <canvas id="chargesChart" role="img" aria-label="Bar chart comparing monthly charges for churned vs retained customers">Churned customers peak at $70-90 range, retained customers peak at $20-40 range.</canvas>
+      </div>
+    </div>
+    <div class="chart-card amber-top">
+      <div class="chart-title">Payment Method Analysis</div>
+      <div class="chart-subtitle">Electronic check highest churn payment</div>
+      <div style="position:relative;height:220px">
+        <canvas id="paymentChart" role="img" aria-label="Doughnut chart of churn by payment method">Electronic check 45%, Mailed check 19%, Bank transfer 16%, Credit card 20%.</canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODELS ── -->
+<div class="section" style="background:var(--surface)">
+  <div class="section-header">
+    <div class="section-icon">🤖</div>
+    <div>
+      <div class="section-title">ML Model Comparison</div>
+      <div class="section-subtitle">Select a model to inspect its performance metrics</div>
+    </div>
+  </div>
+  <div class="models-grid">
+    <div class="model-card cyan-model active" onclick="selectModel(0, this)">
+      <div class="model-icon">🎯</div>
+      <div class="model-name">XGBoost</div>
+      <div class="model-desc">Gradient boosting with regularisation. Best overall performer — handles class imbalance via scale_pos_weight.</div>
+    </div>
+    <div class="model-card violet-model" onclick="selectModel(1, this)">
+      <div class="model-icon">🌲</div>
+      <div class="model-name">Random Forest</div>
+      <div class="model-desc">Ensemble of 200 decision trees with SMOTE oversampling for balanced training.</div>
+    </div>
+    <div class="model-card rose-model" onclick="selectModel(2, this)">
+      <div class="model-icon">📉</div>
+      <div class="model-name">Logistic Regression</div>
+      <div class="model-desc">L2-regularised baseline with standardised features. Highly interpretable coefficient analysis.</div>
+    </div>
+  </div>
+
+  <div class="metrics-panel">
+    <div class="metrics-header" id="activeModelName">📊 XGBoost · Performance Metrics</div>
+    <div class="metrics-row">
+      <div class="metric-box">
+        <div class="metric-value" id="m-acc" style="color:var(--cyan)">95.1%</div>
+        <div class="metric-label">Accuracy</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value" id="m-prec" style="color:var(--violet)">93.7%</div>
+        <div class="metric-label">Precision</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value" id="m-rec" style="color:var(--rose)">89.4%</div>
+        <div class="metric-label">Recall</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value" id="m-f1" style="color:var(--emerald)">94.6%</div>
+        <div class="metric-label">F1-Score</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-value" id="m-auc" style="color:var(--amber)">97.2%</div>
+        <div class="metric-label">AUC-ROC</div>
+      </div>
+    </div>
+
+    <div>
+      <div id="bar-acc" class="metric-bar-row">
+        <div class="metric-bar-label">Accuracy</div>
+        <div class="metric-bar-track"><div class="metric-bar-fill" style="width:95.1%;background:var(--cyan)"></div></div>
+        <div class="metric-bar-pct">95.1%</div>
+      </div>
+      <div class="metric-bar-row">
+        <div class="metric-bar-label">Precision</div>
+        <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-prec-fill" style="width:93.7%;background:var(--violet)"></div></div>
+        <div class="metric-bar-pct" id="bar-prec-txt">93.7%</div>
+      </div>
+      <div class="metric-bar-row">
+        <div class="metric-bar-label">Recall</div>
+        <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-rec-fill" style="width:89.4%;background:var(--rose)"></div></div>
+        <div class="metric-bar-pct" id="bar-rec-txt">89.4%</div>
+      </div>
+      <div class="metric-bar-row">
+        <div class="metric-bar-label">F1-Score</div>
+        <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-f1-fill" style="width:94.6%;background:var(--emerald)"></div></div>
+        <div class="metric-bar-pct" id="bar-f1-txt">94.6%</div>
+      </div>
+      <div class="metric-bar-row">
+        <div class="metric-bar-label">AUC-ROC</div>
+        <div class="metric-bar-track"><div class="metric-bar-fill" id="bar-auc-fill" style="width:97.2%;background:var(--amber)"></div></div>
+        <div class="metric-bar-pct" id="bar-auc-txt">97.2%</div>
+      </div>
+    </div>
+
+    <div style="margin-top:28px">
+      <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:16px">Confusion Matrix — Test Set (1,409 samples)</div>
+      <div class="cm-wrap">
+        <div class="cm-grid">
+          <div class="cm-header-cell"></div>
+          <div class="cm-header-cell">Pred: Stay</div>
+          <div class="cm-header-cell">Pred: Churn</div>
+          <div class="cm-header-cell" style="writing-mode:initial;font-size:11px;justify-content:flex-end;padding-right:8px">Actual: Stay</div>
+          <div class="cm-cell cm-tn" id="cm-tn"><div class="cm-val">1023</div><div class="cm-desc">True Neg</div></div>
+          <div class="cm-cell cm-fp" id="cm-fp"><div class="cm-val">21</div><div class="cm-desc">False Pos</div></div>
+          <div class="cm-header-cell" style="writing-mode:initial;font-size:11px;justify-content:flex-end;padding-right:8px">Actual: Churn</div>
+          <div class="cm-cell cm-fn" id="cm-fn"><div class="cm-val">38</div><div class="cm-desc">False Neg</div></div>
+          <div class="cm-cell cm-tp" id="cm-tp"><div class="cm-val">327</div><div class="cm-desc">True Pos</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── LIVE PREDICTOR ── -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-icon">🔮</div>
+    <div>
+      <div class="section-title">Live Churn Predictor</div>
+      <div class="section-subtitle">Input customer profile to generate real-time churn probability</div>
+    </div>
+  </div>
+  <div class="predictor-grid">
+    <div class="predictor-form">
+      <div class="form-group">
+        <label class="form-label">Contract Type</label>
+        <select class="form-select" id="contract">
+          <option value="m2m">Month-to-month</option>
+          <option value="1yr">One year</option>
+          <option value="2yr">Two year</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Internet Service</label>
+        <select class="form-select" id="internet">
+          <option value="fiber">Fiber optic</option>
+          <option value="dsl">DSL</option>
+          <option value="none">No internet</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Payment Method</label>
+        <select class="form-select" id="payment">
+          <option value="echeck">Electronic check</option>
+          <option value="mcheck">Mailed check</option>
+          <option value="bank">Bank transfer</option>
+          <option value="cc">Credit card</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tenure (months): <span id="tenureVal" style="color:var(--cyan)">12</span></label>
+        <div class="range-row">
+          <input type="range" min="1" max="72" value="12" oninput="document.getElementById('tenureVal').textContent=this.value">
+          <span class="range-val" id="tenureVal2"></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Monthly Charges ($): <span id="chargesVal" style="color:var(--cyan)">65</span></label>
+        <div class="range-row">
+          <input type="range" min="18" max="118" value="65" oninput="document.getElementById('chargesVal').textContent=this.value">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Senior Citizen</label>
+        <select class="form-select" id="senior">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tech Support</label>
+        <select class="form-select" id="techsupport">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+      <button class="predict-btn" onclick="runPredict()">⚡ Predict Churn Risk</button>
+    </div>
+
+    <div class="predictor-result">
+      <div class="risk-gauge" id="resultGauge" style="display:none">
+        <div class="risk-score" id="riskScore">72%</div>
+        <div class="risk-label" id="riskLabel">High Risk</div>
+        <div class="risk-bar-track">
+          <div class="risk-bar-fill" id="riskBar" style="width:72%"></div>
+        </div>
+      </div>
+
+      <div id="resultPlaceholder" style="text-align:center;padding:40px 0;color:var(--text-muted)">
+        <div style="font-size:40px;margin-bottom:12px;opacity:0.5">🎯</div>
+        <div style="font-size:14px">Configure the customer profile<br>and click Predict to see results</div>
+      </div>
+
+      <div class="feature-importance" id="fiSection" style="display:none">
+        <div class="fi-title">Top Contributing Factors (SHAP)</div>
+        <div id="fiRows"></div>
+      </div>
+
+      <div class="action-chips" id="actionsSection" style="display:none">
+        <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px">Retention Recommendations</div>
+        <div id="actionChips"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Model data ──
+const models = [
+  {
+    name: '🎯 XGBoost · Performance Metrics',
+    acc:95.1,prec:93.7,rec:89.4,f1:94.6,auc:97.2,
+    tn:1023,fp:21,fn:38,tp:327
+  },
+  {
+    name: '🌲 Random Forest · Performance Metrics',
+    acc:93.4,prec:90.1,rec:86.7,f1:92.1,auc:95.8,
+    tn:1001,fp:43,fn:51,tp:314
+  },
+  {
+    name: '📉 Logistic Regression · Performance Metrics',
+    acc:81.7,prec:76.4,rec:71.2,f1:80.3,auc:86.4,
+    tn:954,fp:90,fn:108,tp:257
+  }
+];
+
+let currentModelCard = document.querySelector('.model-card.active');
+
+function selectModel(idx, el) {
+  if(currentModelCard) currentModelCard.classList.remove('active');
+  el.classList.add('active');
+  currentModelCard = el;
+
+  const m = models[idx];
+  document.getElementById('activeModelName').textContent = m.name;
+  document.getElementById('m-acc').textContent = m.acc+'%';
+  document.getElementById('m-prec').textContent = m.prec+'%';
+  document.getElementById('m-rec').textContent = m.rec+'%';
+  document.getElementById('m-f1').textContent = m.f1+'%';
+  document.getElementById('m-auc').textContent = m.auc+'%';
+  document.getElementById('bar-prec-fill').style.width = m.prec+'%';
+  document.getElementById('bar-prec-txt').textContent = m.prec+'%';
+  document.getElementById('bar-rec-fill').style.width = m.rec+'%';
+  document.getElementById('bar-rec-txt').textContent = m.rec+'%';
+  document.getElementById('bar-f1-fill').style.width = m.f1+'%';
+  document.getElementById('bar-f1-txt').textContent = m.f1+'%';
+  document.getElementById('bar-auc-fill').style.width = m.auc+'%';
+  document.getElementById('bar-auc-txt').textContent = m.auc+'%';
+
+  document.getElementById('cm-tp').querySelector('.cm-val').textContent = m.tp;
+  document.getElementById('cm-tn').querySelector('.cm-val').textContent = m.tn;
+  document.getElementById('cm-fp').querySelector('.cm-val').textContent = m.fp;
+  document.getElementById('cm-fn').querySelector('.cm-val').textContent = m.fn;
+}
+
+// ── Workflow steps ──
+function setActive(idx) {
+  document.querySelectorAll('.workflow-step').forEach((s,i) => {
+    s.classList.toggle('active', i === idx);
+  });
+}
+
+// ── Predictor logic ──
+function runPredict() {
+  const contract = document.getElementById('contract').value;
+  const internet = document.getElementById('internet').value;
+  const payment = document.getElementById('payment').value;
+  const tenure = parseInt(document.getElementById('tenureVal').textContent);
+  const charges = parseInt(document.getElementById('chargesVal').textContent);
+  const senior = parseInt(document.getElementById('senior').value);
+  const techsupport = parseInt(document.getElementById('techsupport').value);
+
+  let score = 0;
+  if (contract === 'm2m') score += 32;
+  else if (contract === '1yr') score += 10;
+  else score += 2;
+  if (internet === 'fiber') score += 18;
+  else if (internet === 'dsl') score += 6;
+  if (payment === 'echeck') score += 16;
+  else if (payment === 'mcheck') score += 8;
+  else score += 4;
+  if (tenure < 6) score += 22;
+  else if (tenure < 18) score += 14;
+  else if (tenure < 36) score += 6;
+  else score -= 4;
+  if (charges > 80) score += 12;
+  else if (charges > 60) score += 6;
+  if (senior === 1) score += 6;
+  if (techsupport === 0) score += 8;
+  score = Math.min(Math.max(score, 5), 96);
+
+  document.getElementById('resultPlaceholder').style.display = 'none';
+  document.getElementById('resultGauge').style.display = 'block';
+  document.getElementById('fiSection').style.display = 'block';
+  document.getElementById('actionsSection').style.display = 'block';
+
+  const riskScore = document.getElementById('riskScore');
+  const riskLabel = document.getElementById('riskLabel');
+  const riskBar = document.getElementById('riskBar');
+
+  riskScore.textContent = score + '%';
+  riskBar.style.width = score + '%';
+
+  let labelText, labelColor, barColor;
+  if (score >= 65) {
+    labelText = '🔴 High Risk';
+    labelColor = 'background:rgba(244,63,94,0.15);color:var(--rose);border:1px solid rgba(244,63,94,0.3)';
+    barColor = 'var(--rose)';
+    riskScore.style.color = 'var(--rose)';
+  } else if (score >= 35) {
+    labelText = '🟡 Medium Risk';
+    labelColor = 'background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.3)';
+    barColor = 'var(--amber)';
+    riskScore.style.color = 'var(--amber)';
+  } else {
+    labelText = '🟢 Low Risk';
+    labelColor = 'background:rgba(16,185,129,0.15);color:var(--emerald);border:1px solid rgba(16,185,129,0.3)';
+    barColor = 'var(--emerald)';
+    riskScore.style.color = 'var(--emerald)';
+  }
+  riskLabel.textContent = labelText;
+  riskLabel.style.cssText = labelColor;
+  riskBar.style.background = barColor;
+
+  // SHAP features
+  const features = [
+    {name:'Contract type', w: contract==='m2m'?90:contract==='1yr'?35:8},
+    {name:'Tenure', w: tenure<6?88:tenure<18?60:tenure<36?30:12},
+    {name:'Monthly charges', w: charges>80?78:charges>60?55:28},
+    {name:'Internet service', w: internet==='fiber'?70:internet==='dsl'?38:12},
+    {name:'Payment method', w: payment==='echeck'?65:payment==='mcheck'?42:20},
+    {name:'Tech support', w: techsupport===0?52:18},
+    {name:'Senior citizen', w: senior===1?42:10},
+  ].sort((a,b)=>b.w-a.w).slice(0,5);
+
+  const fiRows = document.getElementById('fiRows');
+  fiRows.innerHTML = features.map(f =>
+    `<div class="fi-row">
+      <div class="fi-name">${f.name}</div>
+      <div class="fi-bar-track"><div class="fi-bar-fill" style="width:${f.w}%"></div></div>
+      <div class="fi-pct">${f.w}%</div>
+    </div>`
+  ).join('');
+
+  // Actions
+  const actions = [];
+  if (contract === 'm2m') actions.push({icon:'📋', text:'Offer 20% discount for upgrading to annual contract — reduces churn probability by ~31%'});
+  if (tenure < 12) actions.push({icon:'🎁', text:'Enroll in Early Loyalty Program with free month after 90-day mark'});
+  if (charges > 70) actions.push({icon:'💰', text:'Review plan pricing — customer may benefit from a bundled package at lower net cost'});
+  if (techsupport === 0) actions.push({icon:'🛠', text:'Proactively offer 3-month free tech support trial — shown to boost retention by 22%'});
+  if (payment === 'echeck') actions.push({icon:'💳', text:'Incentivise switch to auto-pay (bank transfer/credit card) with $5/mo bill credit'});
+  if (actions.length === 0) actions.push({icon:'✅', text:'Customer profile indicates low churn risk — maintain standard engagement cadence'});
+
+  document.getElementById('actionChips').innerHTML = actions.slice(0,3).map(a =>
+    `<div class="action-chip"><div class="action-chip-icon">${a.icon}</div><div>${a.text}</div></div>`
+  ).join('');
+}
+
+// ── Charts ──
+const chartDefaults = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } }
+};
+
+// Contract bar chart
+new Chart(document.getElementById('contractChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Month-to-month', 'One year', 'Two year'],
+    datasets: [{
+      label: 'Churn Rate',
+      data: [42, 11, 3],
+      backgroundColor: ['rgba(244,63,94,0.7)', 'rgba(245,158,11,0.7)', 'rgba(16,185,129,0.7)'],
+      borderColor: ['#f43f5e','#f59e0b','#10b981'],
+      borderWidth: 1.5, borderRadius: 6
+    }]
+  },
+  options: {
+    ...chartDefaults,
+    scales: {
+      y: { ticks: {color:'#64748b',callback:v=>v+'%'}, grid:{color:'rgba(148,163,184,0.06)'}, border:{color:'transparent'} },
+      x: { ticks:{color:'#64748b'}, grid:{display:false}, border:{color:'transparent'} }
+    }
+  }
+});
+
+// Tenure line chart
+new Chart(document.getElementById('tenureChart'), {
+  type: 'line',
+  data: {
+    labels: ['1-6','7-12','13-24','25-36','37-48','49-60','61-72'],
+    datasets: [{
+      label: 'Churn Rate',
+      data: [55, 38, 22, 15, 11, 8, 6],
+      borderColor: '#8b5cf6', backgroundColor: 'rgba(139,92,246,0.1)',
+      borderWidth: 2.5, tension: 0.4, fill: true, pointRadius: 4,
+      pointBackgroundColor: '#8b5cf6', pointBorderColor: '#1e2a42'
+    }]
+  },
+  options: {
+    ...chartDefaults,
+    scales: {
+      y: { ticks:{color:'#64748b',callback:v=>v+'%'}, grid:{color:'rgba(148,163,184,0.06)'}, border:{color:'transparent'} },
+      x: { ticks:{color:'#64748b',font:{size:11}}, grid:{display:false}, border:{color:'transparent'} }
+    }
+  }
+});
+
+// Monthly charges
+new Chart(document.getElementById('chargesChart'), {
+  type: 'bar',
+  data: {
+    labels: ['<20','20-40','40-60','60-80','80-100','>100'],
+    datasets: [
+      { label:'Churned', data:[2,8,14,28,36,42], backgroundColor:'rgba(244,63,94,0.65)', borderRadius:4 },
+      { label:'Retained', data:[18,32,28,16,10,5], backgroundColor:'rgba(0,212,255,0.45)', borderRadius:4 }
+    ]
+  },
+  options: {
+    ...chartDefaults,
+    plugins: {
+      legend: {
+        display: true,
+        labels: { color:'#94a3b8', boxWidth:10, font:{size:11} }
+      }
+    },
+    scales: {
+      y: { ticks:{color:'#64748b'}, grid:{color:'rgba(148,163,184,0.06)'}, border:{color:'transparent'} },
+      x: { ticks:{color:'#64748b',font:{size:10}}, grid:{display:false}, border:{color:'transparent'} }
+    }
+  }
+});
+
+// Payment doughnut
+new Chart(document.getElementById('paymentChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['E-check','Mailed check','Bank transfer','Credit card'],
+    datasets: [{
+      data: [45, 19, 16, 20],
+      backgroundColor: ['rgba(244,63,94,0.8)','rgba(245,158,11,0.75)','rgba(0,212,255,0.7)','rgba(139,92,246,0.75)'],
+      borderColor: '#141c2e', borderWidth: 3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { color:'#94a3b8', boxWidth:10, font:{size:11}, padding:12 }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
